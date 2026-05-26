@@ -3,24 +3,33 @@ const Parser = require('rss-parser');
 const cors = require('cors');
 
 const app = express();
-const parser = new Parser();
 
 app.use(cors());
+
+const parser = new Parser();
+
+app.get('/', (req, res) => {
+    res.send('API 7Jornal ONLINE');
+});
 
 app.get('/news', async (req, res) => {
 
     try {
 
+        const q = req.query.q || 'brasil';
+
         const feed = await parser.parseURL(
-          'https://news.google.com/rss?hl=pt-BR&gl=BR&ceid=BR:pt-419'
+            `https://news.google.com/rss/search?q=${q}&hl=pt-BR&gl=BR&ceid=BR:pt-419`
         );
 
         res.json(feed.items);
 
     } catch (err) {
 
+        console.log(err);
+
         res.status(500).json({
-            error: 'Erro ao buscar RSS'
+            erro: 'Erro ao buscar notícias'
         });
 
     }
@@ -30,5 +39,5 @@ app.get('/news', async (req, res) => {
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
-    console.log(`Servidor rodando na porta ${PORT}`);
+    console.log('Servidor rodando');
 });
